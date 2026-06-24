@@ -3,13 +3,15 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Business Idea Generator API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: chat
+    description: Chat operations
 paths:
   /healthz:
     get:
@@ -24,6 +26,21 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /config:
+    get:
+      operationId: getConfig
+      tags: [chat]
+      summary: Get assistant configuration
+      description: Returns assistant name, welcome message, and suggested prompts
+      responses:
+        "200":
+          description: App configuration
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AppConfig"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +51,24 @@ components:
       required:
         - status
 
+    AppConfig:
+      type: object
+      required: [assistantName, welcomeMessage, suggestedPrompts, model]
+      properties:
+        assistantName:
+          type: string
+        welcomeMessage:
+          type: string
+        suggestedPrompts:
+          type: array
+          items:
+            type: string
+        model:
+          type: string
+
+    ApiError:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

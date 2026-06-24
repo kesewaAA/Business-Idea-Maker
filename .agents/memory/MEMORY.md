@@ -1,0 +1,2 @@
+- [OpenAPI binary fields break api-zod](openapi-binary-fields.md) — never use format:binary in the spec; it generates File/Blob types that fail in Node env
+- [OpenAI Responses API streaming types](openai-responses-streaming.md) — double-cast required; previous_response_id not in strict TS type but accepted at runtime
