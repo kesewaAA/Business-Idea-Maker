@@ -59,8 +59,14 @@ router.post("/chat/stream", async (req, res): Promise<void> => {
     fileIds?: string[];
   };
 
-  if (!message || typeof message !== "string") {
-    res.status(400).json({ error: "message is required" });
+  if (typeof message !== "string") {
+    res.status(400).json({ error: "message must be a string" });
+    return;
+  }
+
+  const hasFileIds = fileIds && fileIds.length > 0;
+  if (!message.trim() && !hasFileIds) {
+    res.status(400).json({ error: "message or at least one file is required" });
     return;
   }
 
@@ -72,6 +78,9 @@ router.post("/chat/stream", async (req, res): Promise<void> => {
 
   const sendEvent = (data: object) => {
     res.write(`data: ${JSON.stringify(data)}\n\n`);
+    if (typeof (res as unknown as { flush?: () => void }).flush === "function") {
+      (res as unknown as { flush: () => void }).flush();
+    }
   };
 
   try {
@@ -135,6 +144,7 @@ router.post("/chat/stream", async (req, res): Promise<void> => {
       }
     }
 
+    const seenFilenames = new Set<string>();
     const citations: Array<{ filename: string; index: number }> = [];
     if (finalOutput) {
       for (const item of finalOutput) {
@@ -147,10 +157,11 @@ router.post("/chat/stream", async (req, res): Promise<void> => {
               for (const ann of contentItem.annotations as unknown[]) {
                 const annotation = ann as Record<string, unknown>;
                 if (annotation.type === "file_citation") {
-                  citations.push({
-                    filename: (annotation.filename as string) || "document",
-                    index: (annotation.index as number) ?? citations.length,
-                  });
+                  const filename = (annotation.filename as string) || "document";
+                  if (!seenFilenames.has(filename)) {
+                    seenFilenames.add(filename);
+                    citations.push({ filename, index: citations.length + 1 });
+                  }
                 }
               }
             }

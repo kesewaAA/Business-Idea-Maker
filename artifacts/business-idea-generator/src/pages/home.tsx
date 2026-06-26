@@ -3,7 +3,7 @@ import { useGetConfig } from "@workspace/api-client-react";
 import { useChat } from "@/hooks/use-chat";
 import { useUpload, UploadedFile } from "@/hooks/use-upload";
 import ReactMarkdown from "react-markdown";
-import { Paperclip, ArrowUp, FileText, ChevronRight, ChevronDown, X, Loader2 } from "lucide-react";
+import { Paperclip, FileText, ChevronRight, ChevronDown, X, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 

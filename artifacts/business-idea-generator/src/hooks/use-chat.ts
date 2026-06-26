@@ -115,6 +115,14 @@ export function useChat() {
     } catch (err) {
       console.error(err);
       setError(err instanceof Error ? err.message : "Network error");
+      // Remove the empty assistant placeholder if it has no content yet
+      setMessages(prev => {
+        const last = prev[prev.length - 1];
+        if (last?.id === assistantMsgId && !last.content) {
+          return prev.slice(0, -1);
+        }
+        return prev;
+      });
     } finally {
       setIsStreaming(false);
     }
